@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Orders index{% endblock %}
+
+{% block body %}
+    <h1>Orders index</h1>
+
+    <div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Customer</th>
+                <th>Products</th>
+                <th>Quantity</th>
+                <th>Created At</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.customer ? order.customer.name : 'N/A' }}</td>
+                <td>
+                    {% if order.products|length > 0 %}
+                        {% for product in order.products %}
+                            {{ product.name }}{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        No products
+                    {% endif %}
+                </td>
+                <td>{{ order.quantity }}</td>
+                <td>{{ order.createdAt ? order.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_orders_show', {'id': order.id}) }}" class="action-link"><i class="fas fa-eye"></i> Show</a>
+                    <a href="{{ path('app_orders_edit', {'id': order.id}) }}" class="action-link"><i class="fas fa-edit"></i> Edit</a>
+                    {{ include('orders/_delete_form.html.twig') }}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <a href="{{ path('app_orders_new') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Create new</a>
+{% endblock %}

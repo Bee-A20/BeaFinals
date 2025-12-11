@@ -1,28 +1,192 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Login - PACUNLA{% endblock %}
 
-{% block body %}
-<form method="post">
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* Strong contrast card on purple background */
+        .login-card {
+            background-color: #ffffff;
+            padding: 40px 36px;
+            border-radius: 12px;
+            box-shadow: 0 14px 40px rgba(8, 10, 20, 0.18);
+            width: 100%;
+            max-width: 560px;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
 
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-logo-img {
+            max-width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .login-logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .login-subtitle {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+            transition: border-color 0.12s ease, box-shadow 0.12s ease;
+            background: #fff;
+            color: var(--text-dark);
+        }
+
+        .form-control::placeholder { color: #a6a6a6; }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 6px 22px rgba(102,45,145,0.08);
+        }
+
+        .alert-danger {
+            background-color: #fff3f3;
+            border: 1px solid #ffd6d8;
+            color: #9b2a2a;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .alert-info {
+            background-color: #f3f7ff;
+            border: 1px solid #d8e6ff;
+            color: #1a3a6f;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .alert-info a { color: var(--primary-color); text-decoration: underline; }
+
+        /* Use shared button styles for consistent sizing */
+        .btn-login {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-login i { margin-right: 8px; }
+
+        .login-footer { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-light); }
+
+        .login-footer a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+
+        .login-footer a:hover { text-decoration: underline; }
+
+        .login-title { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 700; color: var(--text-dark); text-align: center; margin-bottom: 20px; }
+
+        /* Inner content box for form clarity */
+        .login-content {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+        }
+    </style>
+{% endblock %}
+
+{% block auth_body %}
+    <div class="login-card">
+        <div class="login-content">
+            <div class="login-header">
+                <img src="{{ asset('BeaBrandGuideLogos/pacunla_logo.png') }}" alt="PACUNLA Logo" class="login-logo-img">
+
+                <p class="login-subtitle">School Supplies & Stationery</p>
+            </div>
+
+            {% if app.user %}
+                <div class="alert-info">
+                    You are logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Logout</a>
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="alert-danger">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <h2 class="login-title">Please sign in</h2>
+
+            <form method="post">
+                <div class="form-group">
+                    <label for="inputUsername" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        value="{{ last_username }}" 
+                        name="username" 
+                        id="inputUsername" 
+                        class="form-control" 
+                        autocomplete="username" 
+                        required 
+                        autofocus
+                        placeholder="Enter your username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="inputPassword" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="inputPassword" 
+                        class="form-control" 
+                        autocomplete="current-password" 
+                        required
+                        placeholder="Enter your password"
+                    >
+                </div>
+
+                <input 
+                    type="hidden" 
+                    name="_csrf_token" 
+                    data-controller="csrf-protection" 
+                    value="{{ csrf_token('authenticate') }}"
+                >
+
+                <button class="btn btn-primary btn-login" type="submit">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+
+            <div class="login-footer">
+                Don't have an account? <a href="{{ path('app_register') }}">Register here</a>
+            </div>
         </div>
-    {% endif %}
-
-    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-    <label for="inputUsername">Username</label>
-    <input type="text" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" autocomplete="username" required autofocus>
-    <label for="inputPassword">Password</label>
-    <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
+    </div>
 {% endblock %}
